@@ -1,0 +1,45 @@
+# One banned phrase per line (case-insensitive, whole words). Lines starting with # are ignored.
+in today's world
+in today's digital age
+in today's fast-paced world
+in the ever-evolving
+ever-changing landscape
+it is important to note
+it's important to note
+it is worth noting
+it's worth noting
+it should be noted
+it goes without saying
+needless to say
+at the end of the day
+in conclusion
+to sum up
+in summary
+all in all
+without further ado
+let's dive in
+let's dive into
+dive into
+delve into
+look no further
+first and foremost
+when it comes to
+plays a crucial role
+plays a vital role
+a testament to
+rest assured
+the world of
+unlock the power
+navigating the
+whether you're a
+we hope this
+hope this helps
+feel free to
+in this article, we will
+in this article we will
+in this guide, we will
+this article will
+read on to
+keep reading
+stay tuned
+game-changer

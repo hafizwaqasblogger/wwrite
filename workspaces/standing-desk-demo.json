@@ -1,0 +1,71 @@
+{
+  "id": "standing-desk-demo",
+  "name": "Standing Desk Guide (Demo)",
+  "kw": "standing desk",
+  "related": "standing desk for small spaces\nelectric standing desk with drawers\nstanding desk frame\ndual motor standing desk\nstanding desk weight capacity\nstanding desk stability test\nstanding desk height range\nstanding desk warranty\nstanding desk cable management\nstanding desk assembly time",
+  "site": "example.com",
+  "sitemap": "",
+  "country": "us",
+  "lang": "en",
+  "words": 1000,
+  "brand": "Wwrite",
+  "intent": "comparison",
+  "overrides": [],
+  "loose": false,
+  "notes": "Demo workspace showcasing Wwrite's live SEO engine and visual diagnostics.",
+  "markdown": "---\nmeta_title: \"Standing Desk Comparison: Electric Dual Motor Guide | Wwrite\"\nmeta_description: \"Standing desk comparison: electric dual motor frames, weight capacity, height range, warranty, and stability.\"\nintent: comparison\n---\n\n# Standing Desk Buying Guide: What Actually Matters\n\nChoosing the right standing desk comes down to frame stability, lifting capacity, and reliable height adjustment rather than flashy desk accessories. In 2026, most quality home-office desks fall between a manual crank frame and a dual motor electric setup designed for daily transitions between sitting and standing.\n\nA dual motor standing desk handles heavier monitor setups smoothly and stays steadier above 110 cm than single-motor alternatives, while a compact standing desk frame works better for tight rooms. [See the full comparison table](#comparison-table) or jump directly to the [assembly steps](#assembly-steps).\n\n## Standing Desk Comparison Table {#comparison-table}\n\nComparing frame designs, lifting specs, and warranty terms side by side clarifies which build matches your workspace load. Read our [ergonomic workspace guide](https://example.com/ergonomic-workspace-guide/) for chair pairing measurements.\n\n| Feature | Single Motor Electric | Dual Motor Electric | Manual Crank Frame |\n| --- | --- | --- | --- |\n| Weight capacity | 70-80 kg | 120-160 kg | 60-80 kg |\n| Height range | 71-118 cm | 62-127 cm | 70-115 cm |\n| Lift speed | 20-25 mm/s | 35-40 mm/s | Manual |\n| Assembly time | 45 minutes | 45-60 minutes | 35 minutes |\n| Typical warranty | 5 years | 10-15 years | 5 years |\n\n## Stability, Weight Capacity, and Height Range {#stability-specs}\n\nStanding desk stability depends on crossbeam thickness, steel foot length, and leg column overlap when raised past 110 cm. During a real stability test, a three-stage column with tighter glide bushings shows noticeably less front-to-back wobble while typing than a budget two-stage leg.\n\nWeight capacity ratings include the desktop itself, which commonly weighs 18 to 28 kg for solid wood. Always subtract the desktop mass before calculating monitor arms, laptops, and audio gear.\n\nDual motor standing desk frames lift faster and wear evenly because each leg drives its own load. Pair a wider desk with a standing desk for small spaces layout only if you verify knee clearance and doorway width first.\n\n## Storage, Drawers, and Cable Management {#storage-cables}\n\nAn electric standing desk with drawers reduces surface clutter, though integrated drawer boxes add roughly 6 to 8 kg of permanent weight and lower the usable height range slightly for taller users. Measure your seated thigh clearance before choosing an under-desk tray.\n\nGood cable management keeps cords from snagging during height changes. Mount a steel tray under the rear edge, route one surge protector upward, and leave 25 cm of slack behind your monitor arm. Check our [cable tray setup](https://example.com/cable-tray-setup/) checklist before finalizing your routing.\n\n## Assembly Time and Warranty Coverage {#assembly-steps}\n\nMost electric frames require between 40 and 60 minutes to assemble with a partner helping flip the finished desktop upright.\n\n1. Unbox both lifting columns and confirm controller, power brick, and crossbar hardware match the parts sheet.\n2. Fasten the side brackets and adjust the extendable frame width to match your desktop overhang.\n3. Mount the feet, route the motor cables into the control box, and attach the handset near the front edge.\n4. Flip the frame onto its feet with two people and run the full down-and-up reset calibration.\n\nWarranty coverage varies widely between motors, steel frames, and desktops. A ten-year warranty that explicitly covers motors and control boxes protects against the two most expensive failure points. Review our [home office lighting](https://example.com/home-office-lighting/) guide once your desk is leveled.\n\n## Frequently Asked Questions {#faq}\n\n### How much weight capacity does a standing desk need?\nPlan for at least 100 kg of total lifting capacity if you use dual monitors, a heavy solid-wood top, and mounted accessories.\n\n### Do dual motor desks wobble less?\nDual motor systems do not eliminate wobble on their own, but they are usually paired with thicker three-stage columns that improve stability at full height.\n",
+  "research": {
+    "intent": "comparison",
+    "competitorHeadings": [
+      "Standing desk comparison",
+      "Stability and weight capacity",
+      "Cable management",
+      "Assembly time",
+      "Frequently asked questions"
+    ],
+    "outline": [
+      {
+        "level": 2,
+        "text": "Standing Desk Comparison Table",
+        "id": "comparison-table",
+        "element": "comparison"
+      },
+      {
+        "level": 2,
+        "text": "Assembly Time and Warranty Coverage",
+        "id": "assembly-steps",
+        "element": "ol"
+      },
+      {
+        "level": 2,
+        "text": "Frequently Asked Questions",
+        "id": "faq",
+        "element": "faq"
+      }
+    ],
+    "facts": [
+      {
+        "heading": "comparison-table",
+        "fact": "Dual motor electric desks commonly support 120-160 kg total load.",
+        "sources": [
+          "https://example.org/specs",
+          "https://review.example.net/desks"
+        ],
+        "asOf": "December 2026"
+      }
+    ],
+    "infoGain": [
+      {
+        "h2Id": "stability-specs",
+        "point": "Subtract the 18-28 kg desktop mass from the rated weight capacity before counting monitors."
+      }
+    ],
+    "overrides": []
+  },
+  "competitors": {
+    "pages": []
+  },
+  "serp": {
+    "results": []
+  }
+}

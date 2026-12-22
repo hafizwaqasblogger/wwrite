@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wwrite — SEO Content Intelligence Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wwGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8B5CF6" />
+                <stop offset="55%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="11" fill="url(#wwGrad)" fill-opacity="0.18" stroke="url(#wwGrad)" stroke-width="1.5"/>
+            <path d="M9.5 13L14.2 27.5L20 16.5L25.8 27.5L30.5 13" stroke="url(#wwGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="11.5" r="2" fill="#22D3EE"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Wwrite</span>
+          <span class="brand-tag">SEO STUDIO</span>
+        </div>
+      </div>
+
+      <div class="ws-picker">
+        <label class="micro-label" for="workspaceSelect">WORKSPACE</label>
+        <div class="ws-row">
+          <select id="workspaceSelect" class="input-select"></select>
+          <button id="newWsBtn" class="icon-btn" title="New Project" aria-label="New Project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Studio Phases">
+        <div class="micro-label nav-section-label">WORKFLOW</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="nav-label">Overview</span>
+          <span class="nav-pill" id="navScorePill">--</span>
+        </button>
+        <button class="nav-item" data-view="brief">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <span class="nav-label">0 · Brief & Intake</span>
+        </button>
+        <button class="nav-item" data-view="serp">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg></span>
+          <span class="nav-label">1 · SERP & Rivals</span>
+        </button>
+        <button class="nav-item" data-view="write">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span class="nav-label">2 · Write Studio</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="nav-label">3 · SEO Audit</span>
+          <span class="nav-badge fail-badge" id="navFailBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="export">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <span class="nav-label">4 · Export Pack</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status">
+          <span class="status-dot"></span>
+          <span>Engine: <strong>seo.py</strong> v1</span>
+        </div>
+        <div class="footer-sub">Zero-dependency · Local Studio</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Command Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">Overview</h1>
+          <div class="kw-chip" id="topKwChip">
+            <span class="kw-dot"></span>
+            <span id="topKwText">standing desk</span>
+          </div>
+          <span class="save-indicator" id="saveStatus">Saved</span>
+        </div>
+        <div class="topbar-right">
+          <button id="saveWsBtn" class="btn btn-ghost" title="Save Workspace">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save
+          </button>
+          <button id="runCheckBtn" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            Run Checks
+          </button>
+          <button id="finalizeBtn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Finalize & Zip
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content-scroll">
+
+        <!-- VIEW: OVERVIEW DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="hero-grid">
+            <!-- Radial SEO Score Card -->
+            <div class="card score-hero">
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 160 160">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#8B5CF6"/>
+                      <stop offset="100%" stop-color="#22D3EE"/>
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+                      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="80" cy="80" r="66" class="ring-track"/>
+                  <circle cx="80" cy="80" r="66" class="ring-progress" id="heroRingProgress" filter="url(#glow)" stroke="url(#ringGrad)" stroke-dasharray="414.69" stroke-dashoffset="414.69"/>
+                </svg>
+                <div class="score-center">
+                  <span class="score-number" id="heroScoreNum">--</span>
+                  <span class="score-label">SEO SCORE</span>
+                </div>
+              </div>
+              <div class="score-meta">
+                <div class="score-verdict" id="heroVerdict">Ready to analyze</div>
+                <p class="score-sub" id="heroVerdictSub">Real-time verification against Wwrite's 21 hard SEO rules &amp; 3 evidence checks.</p>
+                <div class="score-pills">
+                  <span class="stat-pill pass"><strong id="heroPassCnt">0</strong> Pass</span>
+                  <span class="stat-pill fail"><strong id="heroFailCnt">0</strong> Fail</span>
+                  <span class="stat-pill warn"><strong id="heroWarnCnt">0</strong> Warn</span>
+                  <span class="stat-pill skip"><strong id="heroSkipCnt">0</strong> Skip</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Density & KPIs -->
+            <div class="card kpi-cluster">
+              <div class="card-header">
+                <h3>Keyword &amp; Structure Pulse</h3>
+                <span class="badge-mono" id="heroIntentBadge">comparison</span>
+              </div>
+              <div class="kpi-grid-4">
+                <div class="kpi-box">
+                  <span class="kpi-name">Word Count</span>
+                  <span class="kpi-val" id="kpiWords">0</span>
+                  <span class="kpi-hint" id="kpiWordsHint">Target: 1000</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-name">Exact KW Uses</span>
+                  <span class="kpi-val" id="kpiKwCount">0</span>
+                  <span class="kpi-hint" id="kpiKwRange">Range: 3-5</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-name">Density</span>
+                  <span class="kpi-val" id="kpiDensity">0.00%</span>
+                  <span class="kpi-hint" id="kpiDensityBand">Band: 0.3-0.5%</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-name">Related Parts</span>
+                  <span class="kpi-val" id="kpiRelated">0/0</span>
+                  <span class="kpi-hint">Top 20 required</span>
+                </div>
+              </div>
+              <!-- Visual Density Bullet Chart -->
+              <div class="bullet-chart-wrap">
+                <div class="bullet-labels">
+                  <span>Density Target Gauge</span>
+                  <span id="bulletReadout" class="mono">0.00%</span>
+                </div>
+                <div class="bullet-track" id="densityBulletTrack">
+                  <div class="bullet-target" id="densityTargetZone"></div>
+                  <div class="bullet-marker" id="densityMarker"></div>
+                </div>
+                <div class="bullet-scale">
+                  <span>0.0%</span><span>0.2%</span><span>0.4%</span><span>0.6%</span><span>0.8%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-grid-2">
+            <!-- Google SERP Live Preview -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Google SERP Preview</h3>
+                <div class="segmented" id="serpDeviceToggle">
+                  <button class="seg-btn active" data-device="desktop">Desktop</button>
+                  <button class="seg-btn" data-device="mobile">Mobile</button>
+                </div>
+              </div>
+              <div class="serp-preview-box" id="dashSerpBox">
+                <div class="serp-url-row">
+                  <div class="serp-favicon">W</div>
+                  <div class="serp-url-meta">
+                    <div class="serp-site" id="serpPreviewSite">example.com</div>
+                    <div class="serp-crumb" id="serpPreviewUrl">https://example.com › standing-desk</div>
+                  </div>
+                </div>
+                <div class="serp-title" id="serpPreviewTitle">Standing Desk Comparison...</div>
+                <div class="serp-desc" id="serpPreviewDesc">Standing desk comparison covering...</div>
+              </div>
+              <div class="px-bars">
+                <div class="px-bar-row">
+                  <div class="px-bar-head">
+                    <span>Meta Title Width (Arial 20px)</span>
+                    <span class="mono" id="dashTitlePx">0 / 580 px</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" id="dashTitleBar"></div></div>
+                </div>
+                <div class="px-bar-row">
+                  <div class="px-bar-head">
+                    <span>Meta Description Width (Arial 14px)</span>
+                    <span class="mono" id="dashDescPx">0 / 680 px</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" id="dashDescBar"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category Compliance Matrix -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Rule Compliance Matrix</h3>
+                <button class="btn-link" data-jump-view="audit">Inspect all checks →</button>
+              </div>
+              <div class="compliance-bars" id="complianceMatrix"></div>
+            </div>
+          </div>
+
+          <div class="dash-grid-2">
+            <!-- Quick Heading Outline -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Document Structure</h3>
+                <span class="badge-mono" id="outlineCountBadge">0 headings</span>
+              </div>
+              <div class="outline-tree" id="dashOutlineTree"></div>
+            </div>
+
+            <!-- Actionable Issues -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Priority Fixes</h3>
+                <button class="btn-link" data-jump-view="write">Open Editor →</button>
+              </div>
+              <div class="issue-feed" id="dashIssueFeed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PHASE 0 - BRIEF & INTAKE -->
+        <section id="view-brief" class="view">
+          <div class="split-2col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Phase 0 · Article Brief &amp; Intake</h3>
+                <button id="generateBriefBtn" class="btn btn-primary btn-sm">Analyze Brief</button>
+              </div>
+              <div class="form-grid">
+                <div class="form-field span-2">
+                  <label for="inpName">Project Name</label>
+                  <input id="inpName" class="input-text" placeholder="e.g., Standing Desk Guide 2026" />
+                </div>
+                <div class="form-field span-2">
+                  <label for="inpKw">Main Keyword <span class="req">*</span></label>
+                  <input id="inpKw" class="input-text mono" placeholder="e.g., standing desk" />
+                </div>
+                <div class="form-field span-2">
+                  <label for="inpRelated">Related Keywords (one per line, most important first — top 20 required)</label>
+                  <textarea id="inpRelated" class="input-area mono" rows="6" placeholder="standing desk for small spaces&#10;electric standing desk with drawers&#10;dual motor standing desk"></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="inpSite">Target Site Domain</label>
+                  <input id="inpSite" class="input-text" placeholder="example.com" />
+                </div>
+                <div class="form-field">
+                  <label for="inpIntent">Search Intent Type</label>
+                  <select id="inpIntent" class="input-select">
+                    <option value="comparison">Comparison / vs</option>
+                    <option value="list">List ("Best X", "Types of X")</option>
+                    <option value="how-to">How-to / Steps</option>
+                    <option value="definition">Definition / Quick Answer</option>
+                    <option value="small-table">Small Table (&le;6 rows)</option>
+                    <option value="large-table">Large Table</option>
+                    <option value="navigational">Navigational / Portal</option>
+                    <option value="transactional">Transactional</option>
+                    <option value="tool">Tool / Calculator</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="inpCountry">Target Country</label>
+                  <input id="inpCountry" class="input-text" placeholder="us" value="us" />
+                </div>
+                <div class="form-field">
+                  <label for="inpLang">Language Code</label>
+                  <input id="inpLang" class="input-text" placeholder="en" value="en" />
+                </div>
+                <div class="form-field">
+                  <label for="inpWords">Target Length (words)</label>
+                  <input id="inpWords" type="number" class="input-text" value="1000" min="300" step="100" />
+                </div>
+                <div class="form-field">
+                  <label for="inpBrand">Meta Title Brand Suffix</label>
+                  <input id="inpBrand" class="input-text" placeholder="Wwrite" />
+                </div>
+                <div class="form-field span-2">
+                  <label for="inpSitemap">Sitemap URL or Pasted Page URLs (optional)</label>
+                  <textarea id="inpSitemap" class="input-area mono" rows="2" placeholder="https://example.com/sitemap.xml or paste one URL per line"></textarea>
+                </div>
+                <div class="form-field span-2">
+                  <label for="inpNotes">User Notes (Absolute truth — overrides any rule)</label>
+                  <textarea id="inpNotes" class="input-area" rows="2" placeholder="Tone, facts to include/avoid, pages not to link..."></textarea>
+                </div>
+                <div class="form-field span-2 check-row">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="inpLoose" />
+                    <span>Loose inflection matching (<code>--loose</code>) for non-English languages</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-col">
+              <!-- Related Keyword Parts Card -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Extracted Differing Parts (Rule F)</h3>
+                  <span class="badge-mono" id="briefReqCount">0 required</span>
+                </div>
+                <p class="helper-text">Each unique differing part from your first 20 related keywords must appear at least once in the article.</p>
+                <div class="chip-cloud" id="briefPartsCloud">
+                  <span class="muted">Click "Analyze Brief" to extract parts.</span>
+                </div>
+              </div>
+
+              <!-- Density Targets Table -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Keyword Density Targets (Rule E)</h3>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table" id="briefDensityTable">
+                    <thead><tr><th>Article Words</th><th>Allowed Band</th><th>Exact Uses</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sitemap Link Candidates -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Internal Link Candidates (Rule G)</h3>
+                  <span class="badge-mono" id="briefSitemapStatus">Not fetched</span>
+                </div>
+                <div class="candidate-list" id="briefCandidates">
+                  <span class="muted">Provide a domain or sitemap URL and click "Analyze Brief" to discover 1–3 relevant internal links.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PHASE 1 - SERP & COMPETITORS -->
+        <section id="view-serp" class="view">
+          <div class="split-2col">
+            <div class="card">
+              <div class="card-header">
+                <h3>SERP Top 10 &amp; Competitor Fetcher</h3>
+              </div>
+              <div class="form-field">
+                <label for="serpApiKey">Serper API Key (optional — stored only in session)</label>
+                <div class="inline-row">
+                  <input id="serpApiKey" type="password" class="input-text" placeholder="Leave blank to paste URLs manually" />
+                  <button id="fetchSerpBtn" class="btn btn-secondary btn-sm">Fetch SERP</button>
+                </div>
+              </div>
+              <div class="form-field" style="margin-top: 14px;">
+                <label for="competitorUrls">Competitor URLs (up to 10, one per line)</label>
+                <textarea id="competitorUrls" class="input-area mono" rows="7" placeholder="https://competitor-one.com/guide&#10;https://competitor-two.com/review"></textarea>
+              </div>
+              <div class="inline-row" style="margin-top: 12px;">
+                <button id="analyzeCompBtn" class="btn btn-primary">Analyze Competitors</button>
+                <span class="helper-inline" id="compStatusText"></span>
+              </div>
+
+              <div class="divider"></div>
+              <div class="card-header" style="padding:0 0 8px;">
+                <h3>Research JSON (Rule R &amp; Structure Checks)</h3>
+                <button id="formatResearchBtn" class="btn btn-ghost btn-sm">Format JSON</button>
+              </div>
+              <textarea id="researchJsonArea" class="input-area mono code-box" rows="12" spellcheck="false"></textarea>
+            </div>
+
+            <div class="stack-col">
+              <!-- Visual Competitor Comparison Chart -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Competitor Word Count &amp; Elements</h3>
+                  <span class="badge-mono" id="compCountBadge">0 pages</span>
+                </div>
+                <div id="compChartContainer" class="comp-chart">
+                  <span class="muted">Analyze competitor URLs to visualize word counts, headings, tables, lists, and FAQs.</span>
+                </div>
+              </div>
+
+              <!-- Merged Headings -->
+              <div class="card">
+                <div class="card-header">
+                  <h3>Extracted Competitor Headings</h3>
+                  <button id="syncHeadingsBtn" class="btn btn-ghost btn-sm">Copy to Research JSON</button>
+                </div>
+                <div class="headings-cloud" id="compHeadingsList">
+                  <span class="muted">No competitor headings extracted yet.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PHASE 2-3 - WRITE STUDIO -->
+        <section id="view-write" class="view">
+          <div class="studio-toolbar card">
+            <div class="toolbar-group">
+              <button class="tool-btn" data-insert="h2" title="Insert H2 with ID">H2 {#id}</button>
+              <button class="tool-btn" data-insert="table" title="Insert Comparison Table">Table</button>
+              <button class="tool-btn" data-insert="steps" title="Insert Numbered Steps">Steps (OL)</button>
+              <button class="tool-btn" data-insert="faq" title="Insert FAQ Block">FAQ</button>
+              <button class="tool-btn" data-insert="link" title="Insert Internal Link">Link</button>
+            </div>
+            <div class="toolbar-group">
+              <button id="fixEmDashBtn" class="btn btn-ghost btn-sm">
+                Fix Em Dashes (<span id="emDashCount">0</span>)
+              </button>
+              <div class="segmented" id="editorModeToggle">
+                <button class="seg-btn active" data-mode="split">Split</button>
+                <button class="seg-btn" data-mode="edit">Write</button>
+                <button class="seg-btn" data-mode="preview">Preview</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-grid" id="editorGrid">
+            <!-- Editor Pane -->
+            <div class="card editor-pane">
+              <div class="pane-header">
+                <span class="mono">ARTICLE.MD</span>
+                <span class="pane-stats" id="editorLiveStats">0 words · 0% density · 0 fails</span>
+              </div>
+              <div class="code-editor-wrap">
+                <div class="line-gutter mono" id="lineGutter"></div>
+                <textarea id="articleEditor" class="article-textarea mono" spellcheck="false"></textarea>
+              </div>
+            </div>
+
+            <!-- Preview Pane -->
+            <div class="card preview-pane">
+              <div class="pane-header">
+                <span class="mono">LIVE RENDERED PREVIEW</span>
+                <span class="pane-stats" id="previewPxReadout">Title: 0px · Desc: 0px</span>
+              </div>
+              <div class="live-preview-body" id="livePreviewBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PHASE 4 - SEO AUDIT -->
+        <section id="view-audit" class="view">
+          <div class="audit-toolbar card">
+            <div class="filter-pills" id="auditFilters">
+              <button class="filter-pill active" data-filter="all">All (<span id="cntAll">0</span>)</button>
+              <button class="filter-pill fail" data-filter="FAIL">Failed (<span id="cntFail">0</span>)</button>
+              <button class="filter-pill pass" data-filter="PASS">Passed (<span id="cntPass">0</span>)</button>
+              <button class="filter-pill warn" data-filter="WARN">Evidence (<span id="cntWarn">0</span>)</button>
+              <button class="filter-pill skip" data-filter="SKIP">Skipped (<span id="cntSkip">0</span>)</button>
+            </div>
+            <span class="helper-inline" id="auditSitemapNote">Sitemap: skipped</span>
+          </div>
+
+          <div class="checks-list" id="auditChecksList"></div>
+        </section>
+
+        <!-- VIEW: PHASE 5 - EXPORT -->
+        <section id="view-export" class="view">
+          <div class="export-hero card">
+            <div>
+              <h2>Ready to Ship with Wwrite</h2>
+              <p class="helper-text">Packages your clean Markdown, standalone semantic HTML (with real tables, IDs &amp; internal links), and full SEO audit report into a single downloadable zip archive.</p>
+            </div>
+            <div class="export-actions">
+              <button id="exportFinalizeBtn" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Generate &amp; Download ZIP
+              </button>
+              <button id="copyHtmlBtn" class="btn btn-secondary">Copy HTML</button>
+              <button id="copyMdBtn" class="btn btn-ghost">Copy Markdown</button>
+            </div>
+          </div>
+
+          <div class="dash-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Formatted Engine Report</h3>
+                <button id="copyReportBtn" class="btn btn-ghost btn-sm">Copy</button>
+              </div>
+              <pre class="report-pre mono" id="exportReportPre">Run Finalize or Checks to generate your report.</pre>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Standalone HTML Output</h3>
+                <span class="badge-mono" id="exportSlugBadge">article.html</span>
+              </div>
+              <iframe id="exportHtmlFrame" class="html-iframe" sandbox=""></iframe>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="local-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
