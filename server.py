@@ -221,7 +221,7 @@ class WwriteHandler(SimpleHTTPRequestHandler):
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data:; "
-            "connect-src 'self'; "
+            "connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com; "
             "frame-src 'self' about: data: blob:;"
         )
         super().end_headers()
