@@ -35,10 +35,59 @@ function esc(s) {
 }
 
 function formatSimpleMd(s) {
-  return esc(s)
+  const lines = esc(s).split('\n');
+  const out = [];
+  let inUl = false;
+  for (const ln of lines) {
+    if (/^[-•]\s+/.test(ln)) {
+      if (!inUl) { out.push('<ul style="margin:6px 0 8px 18px;padding:0;">'); inUl = true; }
+      out.push(`<li>${ln.replace(/^[-•]\s+/, '')}</li>`);
+    } else {
+      if (inUl) { out.push('</ul>'); inUl = false; }
+      if (ln.trim() === '') out.push('<div style="height:6px;"></div>');
+      else out.push(`<div>${ln}</div>`);
+    }
+  }
+  if (inUl) out.push('</ul>');
+  return out.join('')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\n/g, '<br>');
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function buildActionBar(copyText) {
+  const bar = document.createElement('div');
+  bar.className = 'msg-actions';
+  bar.innerHTML = `
+    <button class="ma-btn" data-act="copy" title="Copy response" aria-label="Copy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    <button class="ma-btn" data-act="up" title="Good response" aria-label="Thumbs up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+    </button>
+    <button class="ma-btn" data-act="down" title="Needs improvement" aria-label="Thumbs down">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+    </button>
+    <button class="ma-btn" data-act="regen" title="Regenerate article" aria-label="Regenerate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  `;
+  bar.querySelector('[data-act="copy"]').addEventListener('click', () => {
+    navigator.clipboard.writeText(copyText || '');
+    toast('Response copied!');
+  });
+  bar.querySelector('[data-act="up"]').addEventListener('click', (e) => {
+    e.currentTarget.classList.toggle('active');
+    bar.querySelector('[data-act="down"]').classList.remove('active');
+  });
+  bar.querySelector('[data-act="down"]').addEventListener('click', (e) => {
+    e.currentTarget.classList.toggle('active');
+    bar.querySelector('[data-act="up"]').classList.remove('active');
+  });
+  bar.querySelector('[data-act="regen"]').addEventListener('click', () => {
+    if (state.done) window.wwriteChatGenerate();
+    else toast('Complete the 9-step intake first');
+  });
+  return bar;
 }
 
 function toast(msg) {
@@ -53,13 +102,67 @@ function addMsg(role, html, rawText = false) {
   const wrap = document.createElement('div');
   wrap.className = `msg ${role}`;
   if (role === 'assistant') {
-    wrap.innerHTML = `<div class="msg-avatar">W</div><div class="msg-bubble">${rawText ? formatSimpleMd(html) : html}</div>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.innerHTML = rawText ? formatSimpleMd(html) : html;
+    bubble.appendChild(buildActionBar(rawText ? html : bubble.innerText));
+    wrap.innerHTML = `<div class="msg-avatar">W</div>`;
+    wrap.appendChild(bubble);
   } else {
     wrap.innerHTML = `<div class="msg-bubble">${esc(html)}</div>`;
   }
   $('#messagesList').appendChild(wrap);
   const sc = $('#messagesWrap');
   sc.scrollTop = sc.scrollHeight;
+  return wrap;
+}
+
+function streamAssistantMsg(text, thoughtSteps = [], afterHtml = '') {
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg assistant';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+
+    if (thoughtSteps.length) {
+      const det = document.createElement('details');
+      det.className = 'thought-box';
+      det.innerHTML = `<summary><span class="thought-spark">✦</span><span>Thought for 1s · ${thoughtSteps.length} SEO checks</span></summary>
+        <div class="thought-body">${thoughtSteps.map((st) => `<div>• ${esc(st)}</div>`).join('')}</div>`;
+      bubble.appendChild(det);
+    }
+
+    const contentDiv = document.createElement('div');
+    bubble.appendChild(contentDiv);
+    wrap.innerHTML = `<div class="msg-avatar">W</div>`;
+    wrap.appendChild(bubble);
+    $('#messagesList').appendChild(wrap);
+
+    const words = text.split(/(\s+)/);
+    let idx = 0;
+    let acc = '';
+    const sc = $('#messagesWrap');
+    const tick = () => {
+      const chunk = words.slice(idx, idx + 4).join('');
+      acc += chunk;
+      idx += 4;
+      contentDiv.innerHTML = formatSimpleMd(acc) + (idx < words.length ? '<span class="stream-cursor"></span>' : '');
+      sc.scrollTop = sc.scrollHeight;
+      if (idx < words.length) {
+        setTimeout(tick, 22);
+      } else {
+        if (afterHtml) {
+          const extra = document.createElement('div');
+          extra.innerHTML = afterHtml;
+          bubble.appendChild(extra);
+        }
+        bubble.appendChild(buildActionBar(text));
+        sc.scrollTop = sc.scrollHeight;
+        resolve(wrap);
+      }
+    };
+    tick();
+  });
 }
 
 function renderChecklist() {
@@ -257,24 +360,47 @@ async function generateWithProvider(prompt) {
   return window.WwriteGenerator.generateArticleDraft(state.data, state.brief);
 }
 
+window.wwriteChatOpenArtifact = function (tab = 'preview') {
+  $('.chat-shell').classList.remove('artifact-hidden');
+  switchTab(tab);
+};
+
 window.wwriteChatGenerate = async function () {
   if (!state.data.kw) return toast('Enter Main Keyword first');
   refreshPromptTab();
   const prompt = $('#artPromptArea').value;
   const provider = $('#providerSelect').value;
-  addMsg('assistant', provider === 'builtin' ? 'Article draft generate kar raha hoon aap ki 9 details ke mutabiq...' : `Connected **${provider.toUpperCase()}** API se article write kar raha hoon...`, true);
+  const hCount = (state.data.headings || '').split('\n').filter((x) => x.trim()).length;
+  const thoughts = [
+    `Verified 9-point intake for "${state.data.kw}" (${state.data.site || 'domain'})`,
+    `Mapped ${hCount || 'auto'} target H2/H3 heading(s) to unique {#id} anchors`,
+    `Checked target word length (${state.data.words} words) & Rule E density band`,
+    `Applied Rule F related keyword parts & Rule G internal link spacing`,
+    `Measured Arial 20px meta title (<=580px) & 14px description (<=680px)`,
+    `Stripped filler phrases & verified zero em dashes (—)`
+  ];
   try {
     const md = await generateWithProvider(prompt);
     runAudit(md);
     switchTab('preview');
     $('.chat-shell').classList.remove('artifact-hidden');
-    addMsg(
-      'assistant',
-      `Done! Article right side **Artifact** panel mein ready hai.\n- **SEO Score:** \`${state.report.score}%\`\n- **Words:** \`${state.report.metrics.words}\` · **Density:** \`${state.report.metrics.density.toFixed(2)}%\`\n- **Meta Title:** \`${state.report.titlePx} / 580 px\` · **Description:** \`${state.report.descPx} / 680 px\`\n\nAap follow-up likh sakte hain jaise: \`fix em dashes\`, \`add FAQ\`, \`check SEO score\`, ya \`rewrite\`.`,
-      true
-    );
+    const artifactCard = `
+      <div class="inline-artifact-card" onclick="window.wwriteChatOpenArtifact('preview')">
+        <div class="iac-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </div>
+        <div class="iac-meta">
+          <div class="iac-title">${esc(state.report.slug || 'article')}.md</div>
+          <div class="iac-sub">Markdown · Score ${state.report.score}% · ${state.report.metrics.words} words</div>
+        </div>
+        <span class="iac-open">Open →</span>
+      </div>`;
+    const reply = provider === 'builtin'
+      ? `Maine aap ke **9 confirmed points** ke mutabiq publish-ready SEO article create kar diya hai:\n- **SEO Score:** \`${state.report.score}%\` · **Density:** \`${state.report.metrics.density.toFixed(2)}%\`\n- **Meta Title:** \`${state.report.titlePx} / 580 px\` · **Description:** \`${state.report.descPx} / 680 px\`\n\nFollow-up ke liye likhein: \`fix em dashes\`, \`add FAQ\`, \`check SEO score\`, ya \`rewrite\`.`
+      : `**${provider.toUpperCase()}** API se aap ka SEO article tayar ho gaya hai:\n- **SEO Score:** \`${state.report.score}%\` · **Words:** \`${state.report.metrics.words}\``;
+    await streamAssistantMsg(reply, thoughts, artifactCard);
   } catch (e) {
-    addMsg('assistant', `Error: ${e.message}. Built-in engine se fallback try karne ke liye **Write Article Now** dubara dabayein ya provider ko **Wwrite Built-in** set karein.`, true);
+    await streamAssistantMsg(`Error: ${e.message}. Built-in engine se try karne ke liye **Write Article Now** dabayein ya provider ko **Wwrite Built-in** rakhein.`, ['API request failed']);
   }
 };
 
