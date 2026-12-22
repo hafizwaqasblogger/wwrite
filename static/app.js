@@ -162,11 +162,20 @@ function readFormIntoWorkspace() {
   state.workspace.brand = $('#inpBrand').value.trim();
   state.workspace.sitemap = $('#inpSitemap').value;
   state.workspace.notes = $('#inpNotes').value;
+  const hEl = $('#inpHeadings');
+  if (hEl) state.workspace.headings = hEl.value;
   state.workspace.loose = $('#inpLoose').checked;
   state.workspace.markdown = $('#articleEditor').value;
   const r = parseJsonSafe($('#researchJsonArea').value, null);
   if (r !== null) state.workspace.research = r;
   $('#topKwText').textContent = state.workspace.kw || 'no keyword';
+}
+
+function refreshMasterPrompt() {
+  const area = $('#masterPromptArea');
+  if (!area || !window.WwriteGenerator) return;
+  readFormIntoWorkspace();
+  area.value = window.WwriteGenerator.buildMasterPrompt(state.workspace, state.brief);
 }
 
 function populateFormFromWorkspace(ws) {
@@ -182,6 +191,9 @@ function populateFormFromWorkspace(ws) {
   $('#inpBrand').value = ws.brand || '';
   $('#inpSitemap').value = ws.sitemap || '';
   $('#inpNotes').value = ws.notes || '';
+  if ($('#inpHeadings')) {
+    $('#inpHeadings').value = ws.headings || (ws.research?.competitorHeadings || []).map((h) => `## ${h}`).join('\n');
+  }
   $('#inpLoose').checked = !!ws.loose;
   $('#articleEditor').value = ws.markdown || '';
   $('#researchJsonArea').value = JSON.stringify(ws.research || {}, null, 2);
@@ -192,6 +204,7 @@ function populateFormFromWorkspace(ws) {
     $('#competitorUrls').value = pages.map((p) => p.url).join('\n');
     renderCompetitors(pages);
   }
+  refreshMasterPrompt();
   syncGutter();
   markSaved();
 }
@@ -394,14 +407,30 @@ async function runChecks(notify = true, finalize = false) {
     renderReport(r);
     if (state.brief) renderBrief(state.brief);
     if (finalize) {
-      toast(`Packaged ${r.slug}.zip!`, 'ok');
       if (r.downloadUrl) {
+        toast(`Packaged ${r.slug}.zip!`, 'ok');
         const a = document.createElement('a');
         a.href = r.downloadUrl;
         a.download = `${r.slug}.zip`;
         document.body.appendChild(a);
         a.click();
         a.remove();
+      } else {
+        // Browser mode fallback: download clean .md & .html directly
+        const dl = (name, content, type) => {
+          const blob = new Blob([content], { type });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        };
+        dl(`${r.slug || 'article'}.md`, r.fixedMarkdown || state.workspace.markdown || '', 'text/markdown;charset=utf-8');
+        dl(`${r.slug || 'article'}.html`, r.htmlPreview || '', 'text/html;charset=utf-8');
+        toast(`Downloaded ${r.slug}.md & ${r.slug}.html (run Start-Wwrite.bat locally for .zip bundle)`, 'ok');
       }
     } else if (notify) {
       toast(`Audit complete — Score ${r.score}/100`, r.passed ? 'ok' : 'info');
@@ -531,7 +560,9 @@ function renderReport(r) {
   $('#previewPxReadout').textContent = `Title: ${tPx}px · Desc: ${dPx}px`;
   if (r.htmlPreview) {
     const bodyMatch = r.htmlPreview.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-    $('#livePreviewBody').innerHTML = bodyMatch ? bodyMatch[1] : r.htmlPreview;
+    const rawBody = bodyMatch ? bodyMatch[1] : r.htmlPreview;
+    const safeBody = window.WwriteGenerator ? window.WwriteGenerator.sanitizeHtml(rawBody) : rawBody;
+    $('#livePreviewBody').innerHTML = safeBody;
     $('#exportHtmlFrame').srcdoc = r.htmlPreview;
   }
 
@@ -686,7 +717,41 @@ function initEvents() {
   $('#finalizeBtn').addEventListener('click', () => runChecks(true, true));
   $('#exportFinalizeBtn').addEventListener('click', () => runChecks(true, true));
 
-  $('#generateBriefBtn').addEventListener('click', () => runBrief(true));
+  $('#generateBriefBtn').addEventListener('click', async () => {
+    await runBrief(true);
+    refreshMasterPrompt();
+  });
+  if ($('#refreshPromptBtn')) {
+    $('#refreshPromptBtn').addEventListener('click', () => {
+      refreshMasterPrompt();
+      toast('Master AI Prompt refreshed with all 9 inputs', 'ok');
+    });
+  }
+  if ($('#copyPromptBtn')) {
+    $('#copyPromptBtn').addEventListener('click', () => {
+      refreshMasterPrompt();
+      const txt = $('#masterPromptArea')?.value || '';
+      if (!txt) return toast('Enter Main Keyword first', 'err');
+      navigator.clipboard.writeText(txt);
+      toast('9-Point Master AI Prompt copied — paste into ChatGPT / Claude / Gemini!', 'ok');
+    });
+  }
+  if ($('#generateArticleBtn')) {
+    $('#generateArticleBtn').addEventListener('click', async () => {
+      readFormIntoWorkspace();
+      if (!state.workspace.kw) return toast('Please enter item 1: Main Keyword', 'err');
+      if (!window.WwriteGenerator) return toast('Generator module not loaded', 'err');
+      const draft = window.WwriteGenerator.generateArticleDraft(state.workspace, state.brief);
+      $('#articleEditor').value = draft;
+      state.workspace.markdown = draft;
+      markDirty();
+      refreshMasterPrompt();
+      syncGutter();
+      await runChecks(false, false);
+      switchView('write');
+      toast('Structured SEO article generated from your 9-point intake!', 'ok');
+    });
+  }
   $('#fetchSerpBtn').addEventListener('click', fetchSerp);
   $('#analyzeCompBtn').addEventListener('click', analyzeCompetitors);
 
@@ -717,10 +782,10 @@ function initEvents() {
   editor.addEventListener('input', () => { markDirty(); syncGutter(); scheduleCheck(); });
   editor.addEventListener('scroll', () => { $('#lineGutter').scrollTop = editor.scrollTop; });
 
-  ['inpKw', 'inpRelated', 'inpSite', 'inpIntent', 'inpBrand', 'inpWords', 'inpLang', 'inpLoose', 'researchJsonArea']
+  ['inpKw', 'inpRelated', 'inpSite', 'inpSitemap', 'inpCountry', 'inpIntent', 'inpBrand', 'inpWords', 'inpLang', 'inpNotes', 'inpHeadings', 'inpLoose', 'researchJsonArea']
     .forEach((id) => {
       const el = $('#' + id);
-      if (el) el.addEventListener('input', () => { markDirty(); scheduleCheck(); });
+      if (el) el.addEventListener('input', () => { markDirty(); refreshMasterPrompt(); scheduleCheck(); });
     });
 
   // Toolbar inserts

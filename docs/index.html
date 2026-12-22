@@ -277,8 +277,12 @@
           <div class="split-2col">
             <div class="card">
               <div class="card-header">
-                <h3>Phase 0 · Article Brief &amp; Intake</h3>
-                <button id="generateBriefBtn" class="btn btn-primary btn-sm">Analyze Brief</button>
+                <h3>Phase 0 · 9-Point Intake &amp; Article Generator</h3>
+                <div class="inline-row">
+                  <button id="generateBriefBtn" class="btn btn-secondary btn-sm">Analyze Brief</button>
+                  <button id="copyPromptBtn" class="btn btn-ghost btn-sm">Copy AI Prompt</button>
+                  <button id="generateArticleBtn" class="btn btn-primary btn-sm">✨ Write Article</button>
+                </div>
               </div>
               <div class="form-grid">
                 <div class="form-field span-2">
@@ -286,15 +290,15 @@
                   <input id="inpName" class="input-text" placeholder="e.g., Standing Desk Guide 2026" />
                 </div>
                 <div class="form-field span-2">
-                  <label for="inpKw">Main Keyword <span class="req">*</span></label>
+                  <label for="inpKw">1. Main Keyword (exact target) <span class="req">*</span></label>
                   <input id="inpKw" class="input-text mono" placeholder="e.g., standing desk" />
                 </div>
                 <div class="form-field span-2">
-                  <label for="inpRelated">Related Keywords (one per line, most important first — top 20 required)</label>
-                  <textarea id="inpRelated" class="input-area mono" rows="6" placeholder="standing desk for small spaces&#10;electric standing desk with drawers&#10;dual motor standing desk"></textarea>
+                  <label for="inpRelated">2. Related Keywords (most important first, one per line or "none")</label>
+                  <textarea id="inpRelated" class="input-area mono" rows="5" placeholder="standing desk for small spaces&#10;electric standing desk with drawers&#10;dual motor standing desk"></textarea>
                 </div>
                 <div class="form-field">
-                  <label for="inpSite">Target Site Domain</label>
+                  <label for="inpSite">3. Your Site (domain) <span class="req">*</span></label>
                   <input id="inpSite" class="input-text" placeholder="example.com" />
                 </div>
                 <div class="form-field">
@@ -311,29 +315,34 @@
                     <option value="tool">Tool / Calculator</option>
                   </select>
                 </div>
+                <div class="form-field span-2">
+                  <label for="inpSitemap">4. Sitemap URL (optional, auto-discovered or paste URLs one per line)</label>
+                  <textarea id="inpSitemap" class="input-area mono" rows="2" placeholder="https://example.com/sitemap.xml or paste one URL per line"></textarea>
+                </div>
                 <div class="form-field">
-                  <label for="inpCountry">Target Country</label>
+                  <label for="inpCountry">5a. Target Country</label>
                   <input id="inpCountry" class="input-text" placeholder="us" value="us" />
                 </div>
                 <div class="form-field">
-                  <label for="inpLang">Language Code</label>
+                  <label for="inpLang">5b. Language Code</label>
                   <input id="inpLang" class="input-text" placeholder="en" value="en" />
                 </div>
                 <div class="form-field">
-                  <label for="inpWords">Target Length (words)</label>
+                  <label for="inpWords">6. Article Length (words)</label>
                   <input id="inpWords" type="number" class="input-text" value="1000" min="300" step="100" />
                 </div>
                 <div class="form-field">
-                  <label for="inpBrand">Meta Title Brand Suffix</label>
+                  <label for="inpBrand">7. Brand Name (meta title suffix)</label>
                   <input id="inpBrand" class="input-text" placeholder="Wwrite" />
                 </div>
                 <div class="form-field span-2">
-                  <label for="inpSitemap">Sitemap URL or Pasted Page URLs (optional)</label>
-                  <textarea id="inpSitemap" class="input-area mono" rows="2" placeholder="https://example.com/sitemap.xml or paste one URL per line"></textarea>
+                  <label for="inpNotes">8. Anything Else (tone, facts to include/avoid, pages not to link, rules to break)</label>
+                  <textarea id="inpNotes" class="input-area" rows="2" placeholder="Tone, verified facts, pages not to link, rules to override..."></textarea>
                 </div>
-                <div class="form-field span-2">
-                  <label for="inpNotes">User Notes (Absolute truth — overrides any rule)</label>
-                  <textarea id="inpNotes" class="input-area" rows="2" placeholder="Tone, facts to include/avoid, pages not to link..."></textarea>
+                <div class="form-field span-2 highlight-field">
+                  <label for="inpHeadings">9. Target Headings — H2 / H3 Outline (one per line; prefix with <code>###</code> or <code>-</code> for H3) <span class="badge-new">NEW</span></label>
+                  <textarea id="inpHeadings" class="input-area mono" rows="5" placeholder="## Comparison Table&#10;## Key Features and Stability&#10;### Weight Capacity Details&#10;## How to Assemble Step by Step&#10;## Frequently Asked Questions"></textarea>
+                  <span class="helper-inline">Har heading jo aap yahan likhenge, Wwrite usko <code>{#id}</code> anchor ke saath article aur Master AI Prompt dono mein include karega.</span>
                 </div>
                 <div class="form-field span-2 check-row">
                   <label class="toggle-label">
@@ -342,6 +351,12 @@
                   </label>
                 </div>
               </div>
+              <div class="divider"></div>
+              <div class="card-header" style="padding:0 0 8px;">
+                <h3>Master AI Prompt (Ready for ChatGPT / Claude / Gemini)</h3>
+                <button id="refreshPromptBtn" class="btn btn-ghost btn-sm">Refresh Prompt</button>
+              </div>
+              <textarea id="masterPromptArea" class="input-area mono code-box" rows="8" readonly placeholder="Click 'Copy AI Prompt' or 'Refresh Prompt' to build your strict 9-point prompt..."></textarea>
             </div>
 
             <div class="stack-col">
@@ -546,6 +561,7 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <script src="local-engine.js"></script>
+  <script src="generator.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

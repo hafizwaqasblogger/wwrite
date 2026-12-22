@@ -209,6 +209,23 @@ class WwriteHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         sys.stderr.write(f"[Wwrite] {format % args}\n")
 
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data:; "
+            "connect-src 'self'; "
+            "frame-src 'self' about: data: blob:;"
+        )
+        super().end_headers()
+
     def _send_json(self, payload, status=HTTPStatus.OK):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -232,6 +249,8 @@ class WwriteHandler(SimpleHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         if not length:
             return {}
+        if length > 5 * 1024 * 1024:
+            raise ValueError("Request payload too large (max 5 MB)")
         raw = self.rfile.read(length).decode("utf-8")
         return json.loads(raw)
 
